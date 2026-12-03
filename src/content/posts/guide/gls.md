@@ -462,11 +462,11 @@ int main(int argc,char *argv[])
 
 ```c
 struct dirent {
-    ino_t          d_ino;       /* Inode number */
-    off_t          d_off;       /* Not an offset; see NOTES */
-    unsigned short d_reclen;    /* Length of this record */
-    unsigned char  d_type;      /* Type of file; not supported by all filesystem types */
-    char           d_name[256]; /* Null-terminated filename */
+    ino_t          d_ino;       // inode 编号
+    off_t          d_off;       // 目录流中的偏移量
+    unsigned short d_reclen;    // 当前目录项记录的长度
+    unsigned char  d_type;      // 文件类型
+    char           d_name[];    // 文件名
 };
 ```
 
@@ -477,18 +477,20 @@ struct dirent {
 **stat结构体**
 
 ```c
-struct stat
-{
-    dev_t     st_dev;     /* ID of device containing file */
-    ino_t     st_ino;     /* inode number */
-    mode_t    st_mode;    /* protection */
-    nlink_t   st_nlink;   /* number of hard links */
-    uid_t     st_uid;     /* user ID of owner */
-    gid_t     st_gid;     /* group ID of owner */
-    dev_t     st_rdev;    /* device ID (if special file) */
-    off_t     st_size;    /* total size, in bytes */
-    blksize_t st_blksize; /* blocksize for filesystem I/O */
-    blkcnt_t  st_blocks;  /* number of 512B blocks allocated */
+struct stat {
+    dev_t     st_dev;       // 文件所在设备的 ID
+    ino_t     st_ino;       // inode 编号
+    mode_t    st_mode;      // 文件类型和权限
+    nlink_t   st_nlink;     // 硬链接数量
+    uid_t     st_uid;       // 文件所有者的 UID
+    gid_t     st_gid;       // 文件所属组的 GID
+    dev_t     st_rdev;      // 特殊文件的设备 ID
+    off_t     st_size;      // 文件大小（字节）
+    blksize_t st_blksize;   // 文件系统 I/O 的最佳块大小
+    blkcnt_t  st_blocks;    // 文件占用的块数
+    time_t    st_atime;     // 最后访问时间
+    time_t    st_mtime;     // 最后修改时间
+    time_t    st_ctime;     // 文件状态最后改变时间
 };
 ```
 
@@ -639,3 +641,113 @@ printf("\033[1;34m%s\033[0m",file.name);
 | `sys/ioctl.h` |  `ioctl()`  |
 | `unistd.h` |  `STDOUT_FILENO`  |
 
+### 用到的结构体：
+
+1. `struct dirent`
+
+```c
+struct dirent {
+    ino_t          d_ino;       // inode 编号
+    off_t          d_off;       // 目录流中的偏移量
+    unsigned short d_reclen;    // 当前目录项记录的长度
+    unsigned char  d_type;      // 文件类型
+    char           d_name[];    // 文件名
+};
+```
+
+2. `struct stat`
+
+```c
+struct stat {
+    dev_t     st_dev;       // 文件所在设备的 ID
+    ino_t     st_ino;       // inode 编号
+    mode_t    st_mode;      // 文件类型和权限
+    nlink_t   st_nlink;     // 硬链接数量
+    uid_t     st_uid;       // 文件所有者的 UID
+    gid_t     st_gid;       // 文件所属组的 GID
+    dev_t     st_rdev;      // 特殊文件的设备 ID
+    off_t     st_size;      // 文件大小（字节）
+    blksize_t st_blksize;   // 文件系统 I/O 的最佳块大小
+    blkcnt_t  st_blocks;    // 文件占用的块数
+    time_t    st_atime;     // 最后访问时间
+    time_t    st_mtime;     // 最后修改时间
+    time_t    st_ctime;     // 文件状态最后改变时间
+};
+```
+
+3. `struct passwd`
+
+```c
+struct passwd {
+    char   *pw_name;      // 用户名
+    char   *pw_passwd;    // 用户密码字段
+    uid_t   pw_uid;       // 用户 ID
+    gid_t   pw_gid;       // 用户所属的主组 ID
+    char   *pw_gecos;     // 用户描述信息
+    char   *pw_dir;       // 用户主目录
+    char   *pw_shell;     // 用户登录 Shell
+};
+```
+
+4. `struct group`
+
+```c
+struct group {
+    char   *gr_name;      // 用户组名称
+    char   *gr_passwd;    // 用户组密码字段
+    gid_t   gr_gid;       // 用户组 ID
+    char  **gr_mem;       // 用户组成员列表
+};
+```
+
+5. `struct time`
+
+```c
+struct tm {
+    int tm_sec;       // 秒（0~60）
+    int tm_min;       // 分钟（0~59）
+    int tm_hour;      // 小时（0~23）
+    int tm_mday;      // 一个月中的第几天（1~31）
+    int tm_mon;       // 月份（0~11，需要 +1）
+    int tm_year;      // 从 1900 年开始计算的年份，需要 +1900
+    int tm_wday;      // 星期几（0 表示星期日）
+    int tm_yday;      // 一年中的第几天（0~365）
+    int tm_isdst;     // 夏令时标志
+};
+```
+
+6. `struct winsize`
+
+```c
+struct winsize {
+    unsigned short ws_row;      // 终端高度（行数）
+    unsigned short ws_col;      // 终端宽度（列数）
+    unsigned short ws_xpixel;   // 终端宽度（像素）
+    unsigned short ws_ypixel;   // 终端高度（像素）
+};
+```
+
+### 打印时间用到的格式符
+
+`strftime(timebuf,sizeof(timebuf),"%b %d %H:%M",tm_info);`
+
+**`"%b %d %H:%M"`** 显示效果类似于`Nov 14 11:45`，接近原生ls的效果。
+
+#### 一些其他格式符：
+
+| 格式符  | 含义             | 示例       |
+| ---- | -------------- | -------- |
+| `%Y` | 四位年份           | 2026     |
+| `%y` | 两位年份           | 26       |
+| `%m` | 月份（01\~12）     | 12       |
+| `%b` | 月份缩写           | Dec      |
+| `%B` | 完整月份名称         | December |
+| `%d` | 日期（01\~31）     | 03       |
+| `%e` | 日期（空格补位）       | 3        |
+| `%H` | 24 小时制（00\~23） | 20       |
+| `%I` | 12 小时制（01\~12） | 08       |
+| `%M` | 分钟（00\~59）     | 28       |
+| `%S` | 秒（00\~60）      | 30       |
+| `%p` | 上午或下午          | PM       |
+| `%a` | 星期缩写           | Thu      |
+| `%A` | 完整星期名称         | Thursday |
